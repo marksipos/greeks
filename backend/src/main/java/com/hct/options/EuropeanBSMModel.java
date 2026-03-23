@@ -40,7 +40,8 @@ public class EuropeanBSMModel implements OptionModel {
 
         double delta = df_q * (call ?  normCdf(d1) : (normCdf(d1) - 1.0));
         double gamma = df_q * normPdf(d1) / (S * sigma * sqrt(t));
-        double vega  = S * df_q * normPdf(d1) * sqrt(t);
+        // Scale vega to per 1 vol point (0.01)
+        double vega  = (S * df_q * normPdf(d1) * sqrt(t)) / 100.0;
         double theta_call = - (S*df_q*normPdf(d1)*sigma) / (2*sqrt(t))
                             - rf*K*df_r*(normCdf(d2))
                             + q*S*df_q*(normCdf(d1));
@@ -48,7 +49,7 @@ public class EuropeanBSMModel implements OptionModel {
                             + rf*K*df_r*(normCdf(-d2))
                             - q*S*df_q*(normCdf(-d1));
         double theta = call ? theta_call : theta_put;
-        double rho   = (call ?  K*t*df_r*normCdf(d2) : -K*t*df_r*normCdf(-d2));
+        double rho   = ((call ?  K*t*df_r*normCdf(d2) : -K*t*df_r*normCdf(-d2)))/100.00;
         return new Greeks(delta, gamma, vega, theta, rho);
     }
 

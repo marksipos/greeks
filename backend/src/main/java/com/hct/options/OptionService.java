@@ -6,8 +6,9 @@ import org.springframework.stereotype.Service;
 public class OptionService {
     public OptionResult evaluate(OptionInputs x) {
         OptionModel model = OptionModelFactory.forStyle(x.style());
+        double resolvedSigma;
 
-        double resolvedSigma = switch (x.pricingMode()) {
+        resolvedSigma = switch (x.pricingMode()) {
             case FROM_SIGMA -> x.sigma();
             case FROM_MARKET_PRICE -> model.impliedVol(x, x.marketPrice());
         };

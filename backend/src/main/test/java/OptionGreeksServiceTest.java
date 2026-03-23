@@ -43,7 +43,7 @@ public class OptionGreeksServiceTest {
                 null,                   // use valuationDate/expiryDate instead of t
                 riskFreeRate,
                 dividendYield,
-                PricingMode.FROM_SIGMA,
+                PricingMode.FROM_MARKET_PRICE,
                 sigma,                  // price from sigma
                 marketPrice,
                 "2026-02-27",

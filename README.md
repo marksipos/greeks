@@ -1,6 +1,11 @@
 # options-engine 1.0.1 (Hawk Crest Trading)
 
 Dual-style options analytics (European BSM + American CRR) with IV solver and Greeks.
+
+Current hybrid American behavior:
+- American options use the CRR tree for price and implied volatility
+- American option Greeks are produced from European BSM formulas using the resolved sigma
+
 Now supports **date strings** (valuation/expiry) and **discrete cash dividends by ex-date**.
 
 ## Build & Run (Backend)

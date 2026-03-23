@@ -3,6 +3,7 @@ package com.hct.options;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import static java.lang.Math.*;
 
 import static java.lang.Math.*;
 
@@ -105,37 +106,15 @@ public class AmericanCRRModel implements OptionModel {
 
     @Override
     public Greeks greeks(OptionInputs x, double sigma) {
-        ResolvedInputs rx = ResolvedInputs.resolve(x);
-        double hS = max(0.25, 1e-3 * rx.S);
-        double hT = 1.0 / 365.0;
-        double hV = 0.005;
-        double hR = 0.0005;
-
-        double base = price(x, sigma);
-
-        OptionInputs upS = new OptionInputs(x.style(), x.right(), rx.S+hS, rx.K, rx.t, rx.r, rx.q,
-                PricingMode.FROM_SIGMA, sigma, null,
-                x.valuationDate(), x.expiryDate(), x.dividends());
-        OptionInputs dnS = new OptionInputs(x.style(), x.right(), rx.S-hS, rx.K, rx.t, rx.r, rx.q,
-                PricingMode.FROM_SIGMA, sigma, null,
-                x.valuationDate(), x.expiryDate(), x.dividends());
-        double upSv = price(upS, sigma), dnSv = price(dnS, sigma);
-
-        double delta = (upSv - dnSv) / (2*hS);
-        double gamma = (upSv - 2*base + dnSv) / (hS*hS);
-        double vega  = (price(x, sigma + hV) - base) / hV;
-
-        OptionInputs tLess = new OptionInputs(x.style(), x.right(), rx.S, rx.K, rx.t-hT, rx.r, rx.q,
-                PricingMode.FROM_SIGMA, sigma, null,
-                null, null, x.dividends());
-        double theta = (price(tLess, sigma) - base) / (-hT);
-
-        OptionInputs rUp = new OptionInputs(x.style(), x.right(), rx.S, rx.K, rx.t, rx.r+hR, rx.q,
-                PricingMode.FROM_SIGMA, sigma, null,
-                x.valuationDate(), x.expiryDate(), x.dividends());
-        double rho = (price(rUp, sigma) - base) / hR;
-
-        return new Greeks(delta, gamma, vega, theta, rho);
+        // Deliberately use European BSM Greeks with the resolved sigma.
+        // This is a hybrid approach:
+        // - American tree for price / IV
+        // - European closed-form Greeks for stability and closer broker-style behavior
+        //
+        // For names with no meaningful early exercise premium before expiry,
+        // this usually gives much smoother results than lattice finite differences.
+        EuropeanBSMModel bsmGreeks = new EuropeanBSMModel();
+        return bsmGreeks.greeks(x, sigma);
     }
 
     @Override
