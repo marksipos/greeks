@@ -1,0 +1,10 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: options-engine
+
+app:
+  cors:
+    allowed-origins: "http://localhost:5173"
