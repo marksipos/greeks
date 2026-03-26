@@ -14,8 +14,17 @@ public class OptionService {
         };
 
         double resolvedPrice = model.price(x, resolvedSigma);
-        Greeks greeks = model.greeks(x, resolvedSigma);
+        Greeks unitGreeks = model.greeks(x, resolvedSigma);
+        double m = x.positionType().multiplier();
 
-        return new OptionResult(resolvedPrice, resolvedSigma, greeks);
+        Greeks signedGreeks = new Greeks(
+                unitGreeks.delta() * m,
+                unitGreeks.gamma() * m,
+                unitGreeks.vega() * m,
+                unitGreeks.theta() * m,
+                unitGreeks.rho() * m
+        );
+
+        return new OptionResult(resolvedPrice, resolvedSigma, signedGreeks);
     }
 }

@@ -4,6 +4,7 @@ import com.hct.options.OptionResult;
 import com.hct.options.OptionRight;
 import com.hct.options.OptionService;
 import com.hct.options.OptionStyle;
+import com.hct.options.PositionType;
 import com.hct.options.PricingMode;
 import org.junit.jupiter.api.Test;
 
@@ -48,7 +49,8 @@ public class OptionGreeksServiceTest {
                 marketPrice,
                 "2026-02-27",
                 "2026-04-17",
-                Collections.emptyList()
+                Collections.emptyList(),
+                PositionType.LONG
         );
         OptionResult result = greeksService.evaluate(priceInputs);
 

@@ -25,7 +25,8 @@ public record OptionInputs(
         Double marketPrice,       // null if pricing from sigma
         String valuationDate,     // ISO "yyyy-MM-dd" (optional)
         String expiryDate,        // ISO "yyyy-MM-dd" (optional)
-        java.util.List<DividendDate> dividends // ex-dates as strings
+        java.util.List<DividendDate> dividends,
+        PositionType positionType// ex-dates as strings
 ) {
     public OptionInputs {
         if (S <= 0 || K <= 0) throw new IllegalArgumentException("S and K must be > 0");
@@ -34,6 +35,10 @@ public record OptionInputs(
         }
         if (pricingMode == null) {
             throw new IllegalArgumentException("pricingMode is required");
+        }
+
+        if (positionType == null) {
+            throw new IllegalArgumentException("positionType is required");
         }
 
         switch (pricingMode) {
