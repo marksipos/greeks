@@ -1,3 +1,4 @@
+import com.hct.options.DividendMode;
 import com.hct.options.Greeks;
 import com.hct.options.OptionInputs;
 import com.hct.options.OptionResult;
@@ -50,6 +51,7 @@ public class OptionGreeksServiceTest {
                 "2026-02-27",
                 "2026-04-17",
                 Collections.emptyList(),
+                DividendMode.DISCRETE,
                 PositionType.LONG
         );
         OptionResult result = greeksService.evaluate(priceInputs);

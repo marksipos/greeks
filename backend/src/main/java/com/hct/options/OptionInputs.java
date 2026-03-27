@@ -26,6 +26,7 @@ public record OptionInputs(
         String valuationDate,     // ISO "yyyy-MM-dd" (optional)
         String expiryDate,        // ISO "yyyy-MM-dd" (optional)
         java.util.List<DividendDate> dividends,
+        DividendMode dividendMode,
         PositionType positionType// ex-dates as strings
 ) {
     public OptionInputs {
@@ -41,6 +42,10 @@ public record OptionInputs(
             throw new IllegalArgumentException("positionType is required");
         }
 
+        if (dividendMode == null) {
+            throw new IllegalArgumentException("dividendMode is required");
+        }
+
         switch (pricingMode) {
             case FROM_SIGMA -> {
                 if (sigma == null || sigma <= 0) {
@@ -51,6 +56,18 @@ public record OptionInputs(
                 if (marketPrice == null || marketPrice <= 0) {
                     throw new IllegalArgumentException("marketPrice must be provided for FROM_MARKET_PRICE");
                 }
+            }
+        }
+
+        switch (dividendMode) {
+            case CONTINUOUS -> {
+                if (dividends != null && !dividends.isEmpty()) {
+                    throw new IllegalArgumentException("CONTINUOUS dividendMode requires dividends to be null or empty");
+                }
+            }
+            case DISCRETE -> {
+                // In DISCRETE mode, q should normally be zero to avoid double counting.
+                // Resolver will ignore q and use discrete dividend events.
             }
         }
     }

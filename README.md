@@ -6,6 +6,18 @@ Current hybrid American behavior:
 - American options use the CRR tree for price and implied volatility
 - American option Greeks are produced from European BSM formulas using the resolved sigma
 
+Dividend handling:
+- `DividendMode.CONTINUOUS`
+  - uses continuous dividend yield `q`
+  - ignores any discrete dividend list
+- `DividendMode.DISCRETE`
+  - uses discrete cash dividend events from `dividends`
+  - forces effective `q = 0` internally to avoid double counting
+
+Recommended usage:
+- SPX / index-style inputs -> `CONTINUOUS`
+- single-name equities with ex-dates inside expiry -> `DISCRETE`
+
 Now supports **date strings** (valuation/expiry) and **discrete cash dividends by ex-date**.
 
 ## Build & Run (Backend)
