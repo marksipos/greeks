@@ -3,7 +3,7 @@ import com.hct.options.Greeks;
 import com.hct.options.OptionInputs;
 import com.hct.options.OptionResult;
 import com.hct.options.OptionRight;
-import com.hct.options.OptionService;
+import com.hct.options.OptionGreeksService;
 import com.hct.options.OptionStyle;
 import com.hct.options.PositionType;
 import com.hct.options.PricingMode;
@@ -19,7 +19,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 public class OptionGreeksServiceTest {
 
 
-    private OptionService greeksService = new OptionService();
+    private OptionGreeksService greeksService = new OptionGreeksService();
 
     @Test
     public void shouldPriceAndRecoverIvForAmericanMsftCall_NoDividends() {

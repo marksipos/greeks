@@ -6,9 +6,9 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/api/options")
 public class OptionController {
 
-    private final OptionService svc;
+    private final OptionGreeksService svc;
 
-    public OptionController(OptionService svc) {
+    public OptionController(OptionGreeksService svc) {
         this.svc = svc;
     }
 

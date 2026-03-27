@@ -3,7 +3,7 @@ package com.hct.options;
 import org.springframework.stereotype.Service;
 
 @Service
-public class OptionService {
+public class OptionGreeksService {
     public OptionResult evaluate(OptionInputs x) {
         OptionModel model = OptionModelFactory.forStyle(x.style());
         double resolvedSigma;
