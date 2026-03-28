@@ -1,8 +1,10 @@
 import com.hct.options.ContinuousDividendYield;
 import com.hct.options.ExpirationSpec;
 import com.hct.options.Greeks;
+import com.hct.options.Option;
 import com.hct.options.OptionContract;
 import com.hct.options.OptionGreeksService;
+import com.hct.options.OptionRequestFactory;
 import com.hct.options.OptionResult;
 import com.hct.options.OptionRight;
 import com.hct.options.OptionStyle;
@@ -37,20 +39,15 @@ public class OptionGreeksServiceTest {
         double dividendYield = 0.0091;
 
         double marketPrice = 16.40;
+        LocalDate expiration = LocalDate.of(2026, 4, 17);
+        Option msftCall = new Option("MSFT", expiration, strike, OptionRight.CALL);
 
-        SolveFromMarketPriceRequest request = new SolveFromMarketPriceRequest(
-                new OptionContract(
-                        OptionStyle.AMERICAN,
-                        OptionRight.CALL,
-                        strike,
-                        ExpirationSpec.standardEquityClose(LocalDate.of(2026, 4, 17))
-                ),
-                spot,
-                riskFreeRate,
-                new ContinuousDividendYield(dividendYield),
+        SolveFromMarketPriceRequest request = OptionRequestFactory.fromContinuous(
                 PositionType.LONG,
-                marketPrice
-        );
+                msftCall,
+                spot,
+                marketPrice,
+                dividendYield, riskFreeRate);
 
         OptionResult result = greeksService.evaluate(request, LocalDate.of(2026, 3, 2));
 
@@ -71,20 +68,16 @@ public class OptionGreeksServiceTest {
         double riskFreeRate = 0.0359;
         double dividendYield = 0.0091;
         double marketPrice = 19.53;
+        LocalDate expiration = LocalDate.of(2026, 4, 17);
+        Option msftCall = new Option("MSFT", expiration, strike, OptionRight.CALL);
 
-        SolveFromMarketPriceRequest request = new SolveFromMarketPriceRequest(
-                new OptionContract(
-                        OptionStyle.AMERICAN,
-                        OptionRight.CALL,
-                        strike,
-                        ExpirationSpec.standardEquityClose(LocalDate.of(2026, 4, 17))
-                ),
-                spot,
-                riskFreeRate,
-                new ContinuousDividendYield(dividendYield),
+        SolveFromMarketPriceRequest request = OptionRequestFactory.fromContinuous(
                 PositionType.LONG,
-                marketPrice
-        );
+                msftCall,
+                spot,
+                marketPrice,
+                dividendYield, riskFreeRate);
+
 
         OptionResult result = greeksService.evaluate(request, LocalDate.of(2026, 3, 2));
 
