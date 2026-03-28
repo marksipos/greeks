@@ -8,11 +8,11 @@ import java.time.LocalDate;
 public class OptionGreeksService {
 
     public OptionResult evaluate(PriceFromSigmaRequest request, LocalDate valuationDate) {
-        return evaluate(request, ValuationTime.afterClose(valuationDate));
+        return evaluate(request, ValuationTime.close(valuationDate));
     }
 
     public OptionResult evaluate(SolveFromMarketPriceRequest request, LocalDate valuationDate) {
-        return evaluate(request, ValuationTime.afterClose(valuationDate));
+        return evaluate(request, ValuationTime.close(valuationDate));
     }
 
     public OptionResult evaluate(PriceFromSigmaRequest request, ValuationTime valuationTime) {

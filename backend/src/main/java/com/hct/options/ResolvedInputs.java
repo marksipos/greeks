@@ -54,9 +54,7 @@ public class ResolvedInputs {
 
         double tYears = DayCount.act365f(
                 valuationTime.valuationDateTime(),
-                valuationTime.zoneId(),
-                contract.expiration().expirationDateTime(),
-                contract.expiration().zoneId()
+                contract.expiration().expirationDateTime()
         );
         if (tYears < 0.0) {
             tYears = 0.0;
@@ -72,9 +70,7 @@ public class ResolvedInputs {
                 LocalDateTime exDateTime = e.exDate().atTime(0, 0);
                 double tau = DayCount.act365f(
                         valuationTime.valuationDateTime(),
-                        valuationTime.zoneId(),
-                        exDateTime,
-                        valuationTime.zoneId()
+                        exDateTime
                 );
                 if (tau > 0.0 && tau < tYears) {
                     ds.add(new DividendTau(e.amount(), tau));
