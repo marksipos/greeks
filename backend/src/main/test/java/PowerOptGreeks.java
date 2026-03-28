@@ -31,4 +31,24 @@ public class PowerOptGreeks {
                 df.format(theta)
                 );
     }
+
+    public double getDelta() {
+        return delta;
+    }
+
+    public double getGamma() {
+        return gamma;
+    }
+
+    public double getTheta() {
+        return theta;
+    }
+
+    public double getVega() {
+        return vega;
+    }
+
+    public double getIv() {
+        return iv;
+    }
 }
