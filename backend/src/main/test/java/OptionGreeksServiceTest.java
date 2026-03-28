@@ -30,11 +30,11 @@ public class OptionGreeksServiceTest {
         // Strike:    395
         //
         // Using a front-end Treasury proxy appropriate for this horizon.
-        double spot = 392.740;
+        double spot =   392.740;
         double strike = 395.00;
         double riskFreeRate = 0.0359;
         double dividendYield = 0.0091;
-        double sigma = 0.2925;
+        Double sigma = null;
         double marketPrice = 16.40;
 
         OptionInputs priceInputs = new OptionInputs(
@@ -48,7 +48,50 @@ public class OptionGreeksServiceTest {
                 PricingMode.FROM_MARKET_PRICE,
                 sigma,                  // price from sigma
                 marketPrice,
-                "2026-02-27",
+                "2026-03-02",
+                "2026-04-17",
+                Collections.emptyList(),
+                DividendMode.DISCRETE,
+                PositionType.LONG
+        );
+        OptionResult result = greeksService.evaluate(priceInputs);
+
+        assertNotNull(result);
+
+        assertTrue(result.price() > 0.0);
+
+        Greeks greeks = result.greeks();
+        PowerOptGreeks powerOpt = new PowerOptGreeks("0.513	0.0095	-0.1839	0.57 0.2925	");
+        System.out.println("PowerOptGreeks: " + powerOpt);
+        System.out.println(String.format("iv: %4.4f %s", result.iv(), toString(greeks)));
+        assertNotNull(greeks);
+        assertTrue(greeks.delta() > 0.0 && greeks.delta() < 1.0);
+        assertTrue(greeks.gamma() >= 0.0);
+        assertTrue(greeks.vega() > 0.0);
+
+
+    }
+    @Test
+    public void badTheta() {
+        double spot =  398.55;
+        double strike = 395.00;
+        double riskFreeRate = 0.0359;
+        double dividendYield = 0.0091;
+        Double sigma = null;
+        double marketPrice = 19.53;
+
+        OptionInputs priceInputs = new OptionInputs(
+                OptionStyle.AMERICAN,
+                OptionRight.CALL,
+                spot,
+                strike,
+                null,                   // use valuationDate/expiryDate instead of t
+                riskFreeRate,
+                dividendYield,
+                PricingMode.FROM_MARKET_PRICE,
+                sigma,                  // price from sigma
+                marketPrice,
+                "2026-03-02",
                 "2026-04-17",
                 Collections.emptyList(),
                 DividendMode.DISCRETE,
@@ -62,14 +105,18 @@ public class OptionGreeksServiceTest {
 
         Greeks greeks = result.greeks();
 
+
+        PowerOptGreeks  powerOpt = new PowerOptGreeks("0.566	0.0092	-0.1956	0.56	0.3003"	);
+
+        System.out.println("Expected Greeks: "+ powerOpt);
+
         System.out.println(String.format("iv: %4.4f %s", result.iv(), toString(greeks)));
         assertNotNull(greeks);
         assertTrue(greeks.delta() > 0.0 && greeks.delta() < 1.0);
         assertTrue(greeks.gamma() >= 0.0);
         assertTrue(greeks.vega() > 0.0);
-
-
     }
+
     DecimalFormat df = new DecimalFormat("####.#######");
 
     public String toString(Greeks g) {

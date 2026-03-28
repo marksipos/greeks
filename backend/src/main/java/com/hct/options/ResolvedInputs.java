@@ -30,7 +30,10 @@ public class ResolvedInputs {
             java.time.LocalDate val = java.time.LocalDate.parse(x.valuationDate());
             java.time.LocalDate exp = java.time.LocalDate.parse(x.expiryDate());
             tYears = DayCount.act365f(val, exp);
-            if (tYears <= 0) throw new IllegalArgumentException("expiryDate must be after valuationDate");
+            if (val.isAfter(exp)) {
+                throw new IllegalArgumentException("valuationDate must be before or on expiryDate");
+            }
+            //if (tYears <= 0) throw new IllegalArgumentException("expiryDate must be after valuationDate");
         } else {
             tYears = x.t();
         }

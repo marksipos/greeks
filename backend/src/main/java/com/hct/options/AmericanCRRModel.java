@@ -3,7 +3,6 @@ package com.hct.options;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-import static java.lang.Math.*;
 
 import static java.lang.Math.*;
 
@@ -25,10 +24,23 @@ public class AmericanCRRModel implements OptionModel {
     }
 
     private double priceInternal(ResolvedInputs x, double sigma, int steps) {
+        if (sigma <= 0.0 || Double.isNaN(sigma) || Double.isInfinite(sigma)) {
+            throw new IllegalArgumentException("sigma must be finite and > 0, was " + sigma);
+        }
+
         double S0=x.S, K=x.K, T=x.t, r=x.r, q=x.q;
         double dt = T/steps, u = exp(sigma*sqrt(dt)), d = 1.0/u;
         double disc = exp(-r*dt);
         double p = (exp((r - q)*dt) - d) / (u - d);
+
+        if (Double.isNaN(p) || Double.isInfinite(p) || p < 0.0 || p > 1.0) {
+            throw new IllegalArgumentException(
+                    "Invalid CRR probability p=" + p +
+                    " for sigma=" + sigma +
+                    ", dt=" + dt +
+                    ", r=" + r +
+                    ", q=" + q);
+        }
 
         // Precompute stock grid
         List<double[]> stockGrid = new ArrayList<>(steps+1);
@@ -119,14 +131,38 @@ public class AmericanCRRModel implements OptionModel {
 
     @Override
     public double impliedVol(OptionInputs x, double marketPrice) {
-        double lo = 1e-4, hi = 5.0, mid = 0;
-        for (int i=0;i<80;i++) {
-            mid = 0.5*(lo+hi);
-            double diff = price(x, mid) - marketPrice;
-            if (abs(diff) < 1e-7) break;
-            double diffLo = price(x, lo) - marketPrice;
-            if (diffLo * diff <= 0) hi = mid; else lo = mid;
+        double lo = 0.01;
+        double hi = 5.0;
+
+        double fLo = price(x, lo) - marketPrice;
+        double fHi = price(x, hi) - marketPrice;
+
+        if (Double.isNaN(fLo) || Double.isInfinite(fLo)) {
+            throw new IllegalStateException("American IV solver: invalid lower bound price at sigma=" + lo);
         }
-        return mid;
+        if (Double.isNaN(fHi) || Double.isInfinite(fHi)) {
+            throw new IllegalStateException("American IV solver: invalid upper bound price at sigma=" + hi);
+        }
+
+        if (fLo == 0.0) return lo;
+        if (fHi == 0.0) return hi;
+
+        if (fLo * fHi > 0.0) {
+            throw new IllegalArgumentException(
+                    "American IV solver failed to bracket the root: " +
+                    "f(lo)=" + fLo + ", f(hi)=" + fHi +
+                    ", marketPrice=" + marketPrice);
+        }
+
+        double mid = 0.0;
+        for (int i=0;i<100;i++) {
+            mid = 0.5*(lo+hi);
+            double fMid = price(x, mid) - marketPrice;
+            if (abs(fMid) < 1e-8) return mid;
+
+            if (fLo * fMid <= 0.0) { hi = mid; fHi = fMid; }
+            else { lo = mid; fLo = fMid; }
+        }
+        return 0.5 * (lo + hi);
     }
 }
