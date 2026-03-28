@@ -2,6 +2,8 @@ package com.hct.options;
 
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDate;
+
 @RestController
 @RequestMapping("/api/options")
 public class OptionController {
@@ -12,8 +14,15 @@ public class OptionController {
         this.svc = svc;
     }
 
-    @PostMapping("/evaluate")
-    public OptionResult evaluate(@RequestBody OptionInputs inputs) {
-        return svc.evaluate(inputs);
+    @PostMapping("/evaluate/from-sigma")
+    public OptionResult evaluateFromSigma(@RequestBody PriceFromSigmaRequest request,
+                                          @RequestParam("valuationDate") String valuationDate) {
+        return svc.evaluate(request, LocalDate.parse(valuationDate));
+    }
+
+    @PostMapping("/evaluate/from-market-price")
+    public OptionResult evaluateFromMarketPrice(@RequestBody SolveFromMarketPriceRequest request,
+                                                @RequestParam("valuationDate") String valuationDate) {
+        return svc.evaluate(request, LocalDate.parse(valuationDate));
     }
 }

@@ -35,7 +35,7 @@ public class OptionGreeksServiceTest {
         double strike = 395.00;
         double riskFreeRate = 0.0359;
         double dividendYield = 0.0091;
-        Double sigma = null;
+
         double marketPrice = 16.40;
 
         SolveFromMarketPriceRequest request = new SolveFromMarketPriceRequest(
